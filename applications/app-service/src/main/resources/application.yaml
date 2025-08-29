@@ -1,0 +1,65 @@
+server:
+  port: 8081
+spring:
+  application:
+    name: "Franchises"
+  devtools:
+    add-properties: false
+  h2:
+    console:
+      enabled: true
+      path: "/h2"
+  profiles:
+    active: local
+    include: null
+  data:
+    mongodb:
+      uri: mongodb://admin:password123@localhost:27017/franchise_db?authSource=admin
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+    enabled: true
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+    operationsSorter: method
+    tagsSorter: alpha
+    display-request-duration: true
+    show-extensions: true
+    show-common-extensions: true
+    disable-swagger-default-url: true
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+cors:
+  allowed-origins: "http://localhost:4200,http://localhost:8080,https://petstore.swagger.io"
+
+logging:
+  level:
+    co.com.pragma: DEBUG
+    org.springframework.data.mongodb: DEBUG
+
+---
+spring:
+  config:
+    activate:
+      on-profile: docker
+  data:
+    mongodb:
+      uri: mongodb://admin:password123@mongodb:27017/franchise_db?authSource=admin
+
+---
+spring:
+  config:
+    activate:
+      on-profile: aws
+  data:
+    mongodb:
+      uri: ${MONGODB_URI}
+server:
+  port: ${PORT:8080}
