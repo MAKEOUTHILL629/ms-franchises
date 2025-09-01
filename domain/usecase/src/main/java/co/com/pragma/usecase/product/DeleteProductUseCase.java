@@ -12,17 +12,17 @@ public class DeleteProductUseCase {
 
     public Mono<Void> execute(String productId) {
         return validateProductId(productId)
-                .then(productRepository.findById(productId))
+                .flatMap(productRepository::findById)
                 .switchIfEmpty(Mono.error(new IllegalArgumentException("Product not found")))
                 .flatMap(product -> removeProductFromBranch(product.getBranchId(), productId)
                         .then(productRepository.deleteById(productId)));
     }
 
-    private Mono<Void> validateProductId(String productId) {
+    private Mono<String> validateProductId(String productId) {
         if (productId == null || productId.trim().isEmpty()) {
             return Mono.error(new IllegalArgumentException("Product ID cannot be empty"));
         }
-        return Mono.empty();
+        return Mono.just(productId);
     }
 
     private Mono<Void> removeProductFromBranch(String branchId, String productId) {

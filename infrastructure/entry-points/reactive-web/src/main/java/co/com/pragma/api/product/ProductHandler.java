@@ -1,5 +1,6 @@
 package co.com.pragma.api.product;
 
+import co.com.pragma.api.common.ValidationUtils;
 import co.com.pragma.api.common.dto.ErrorResponse;
 import co.com.pragma.api.product.dto.*;
 import co.com.pragma.model.product.Product;
@@ -26,7 +27,10 @@ public class ProductHandler {
     public Mono<ServerResponse> addProduct(ServerRequest request) {
         String branchId = request.pathVariable("branchId");
         return request.bodyToMono(CreateProductRequest.class)
-                .flatMap(req -> addProductToBranchUseCase.execute(branchId, req.getName(), req.getStock()))
+                .flatMap(req ->
+                        ValidationUtils.validateProductName(req.getName())
+                                .then(ValidationUtils.validateStock(req.getStock()))
+                                .then(addProductToBranchUseCase.execute(branchId, req.getName(), req.getStock())))
                 .map(this::toProductResponse)
                 .flatMap(response -> ServerResponse.ok()
                         .contentType(MediaType.APPLICATION_JSON)
@@ -37,7 +41,8 @@ public class ProductHandler {
     public Mono<ServerResponse> updateStock(ServerRequest request) {
         String productId = request.pathVariable("productId");
         return request.bodyToMono(UpdateStockRequest.class)
-                .flatMap(req -> updateProductStockUseCase.execute(productId, req.getStock()))
+                .flatMap(req -> ValidationUtils.validateStock(req.getStock())
+                        .then(updateProductStockUseCase.execute(productId, req.getStock())))
                 .map(this::toProductResponse)
                 .flatMap(response -> ServerResponse.ok()
                         .contentType(MediaType.APPLICATION_JSON)
@@ -48,7 +53,8 @@ public class ProductHandler {
     public Mono<ServerResponse> updateProductName(ServerRequest request) {
         String productId = request.pathVariable("productId");
         return request.bodyToMono(UpdateProductNameRequest.class)
-                .flatMap(req -> updateProductNameUseCase.execute(productId, req.getName()))
+                .flatMap(req -> ValidationUtils.validateProductName(req.getName())
+                        .then(updateProductNameUseCase.execute(productId, req.getName())))
                 .map(this::toProductResponse)
                 .flatMap(response -> ServerResponse.ok()
                         .contentType(MediaType.APPLICATION_JSON)
@@ -99,10 +105,18 @@ public class ProductHandler {
         if (throwable instanceof IllegalArgumentException) {
             return ServerResponse.badRequest()
                     .contentType(MediaType.APPLICATION_JSON)
-                    .bodyValue(new ErrorResponse(throwable.getMessage()));
+                    .bodyValue(ErrorResponse.builder()
+                            .message(throwable.getMessage())
+                            .status(400)
+                            .error("Bad Request")
+                            .build());
         }
         return ServerResponse.status(500)
                 .contentType(MediaType.APPLICATION_JSON)
-                .bodyValue(new ErrorResponse("Internal server error occurred"));
+                .bodyValue(ErrorResponse.builder()
+                        .message("Internal server error occurred")
+                        .status(500)
+                        .error("Internal Server Error")
+                        .build());
     }
 }

@@ -3,6 +3,7 @@ package co.com.pragma.api.branch;
 import co.com.pragma.api.branch.dto.BranchResponse;
 import co.com.pragma.api.branch.dto.CreateBranchRequest;
 import co.com.pragma.api.branch.dto.UpdateBranchNameRequest;
+import co.com.pragma.api.common.ValidationUtils;
 import co.com.pragma.api.common.dto.ErrorResponse;
 import co.com.pragma.model.branch.Branch;
 import co.com.pragma.usecase.branch.AddBranchToFranchiseUseCase;
@@ -23,8 +24,9 @@ public class BranchHandler {
 
     public Mono<ServerResponse> addBranch(ServerRequest request) {
         String franchiseId = request.pathVariable("franchiseId");
-        return request.bodyToMono(CreateBranchRequest.class)
-                .flatMap(req -> addBranchToFranchiseUseCase.execute(franchiseId, req.getName()))
+        return request.bodyToMono(CreateBranchRequest.class).
+                flatMap(req -> ValidationUtils.validateBranchName(req.getName())
+                        .then(addBranchToFranchiseUseCase.execute(franchiseId, req.getName())))
                 .map(this::toBranchResponse)
                 .flatMap(response -> ServerResponse.ok()
                         .contentType(MediaType.APPLICATION_JSON)
@@ -35,13 +37,15 @@ public class BranchHandler {
     public Mono<ServerResponse> updateBranchName(ServerRequest request) {
         String branchId = request.pathVariable("branchId");
         return request.bodyToMono(UpdateBranchNameRequest.class)
-                .flatMap(req -> updateBranchNameUseCase.execute(branchId, req.getName()))
+                .flatMap(req -> ValidationUtils.validateBranchName(req.getName())
+                        .then(updateBranchNameUseCase.execute(branchId, req.getName())))
                 .map(this::toBranchResponse)
                 .flatMap(response -> ServerResponse.ok()
                         .contentType(MediaType.APPLICATION_JSON)
                         .bodyValue(response))
                 .onErrorResume(this::handleError);
     }
+
 
     private BranchResponse toBranchResponse(Branch branch) {
         return BranchResponse.builder()

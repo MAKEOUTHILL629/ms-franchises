@@ -334,3 +334,12 @@ gradle-app.setting
 # -----
 *.hprof
 build-cache
+
+tfplan
+terraform.tfstate.backup
+terraform.tfstate
+.terraform.lock.hcl
+.terraform
+app-franchises.jar
+deployment/build.log
+deployment/mongo-init

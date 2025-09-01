@@ -14,7 +14,7 @@ public class GetTopStockProductsByFranchiseUseCase {
 
     public Flux<ProductWithBranch> execute(String franchiseId) {
         return validateFranchiseId(franchiseId)
-                .then(franchiseRepository.existsById(franchiseId))
+                .flatMap(franchiseRepository::existsById)
                 .flatMap(exists -> {
                     if (!exists) {
                         return Mono.error(new IllegalArgumentException("Franchise not found"));
@@ -24,10 +24,10 @@ public class GetTopStockProductsByFranchiseUseCase {
                 .thenMany(productRepository.findTopStockProductsByFranchise(franchiseId));
     }
 
-    private Mono<Void> validateFranchiseId(String franchiseId) {
+    private Mono<String> validateFranchiseId(String franchiseId) {
         if (franchiseId == null || franchiseId.trim().isEmpty()) {
             return Mono.error(new IllegalArgumentException("Franchise ID cannot be empty"));
         }
-        return Mono.empty();
+        return Mono.just(franchiseId);
     }
 }

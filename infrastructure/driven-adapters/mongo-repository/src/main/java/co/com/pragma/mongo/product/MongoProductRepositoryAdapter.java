@@ -3,16 +3,11 @@ package co.com.pragma.mongo.product;
 import co.com.pragma.model.product.Product;
 import co.com.pragma.model.product.ProductWithBranch;
 import co.com.pragma.model.product.gateways.ProductRepository;
-import co.com.pragma.mongo.branch.BranchEntity;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.mongodb.core.ReactiveMongoTemplate;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
-
-import java.util.Objects;
-
-
 
 @Repository
 @RequiredArgsConstructor
@@ -20,7 +15,6 @@ public class MongoProductRepositoryAdapter implements ProductRepository {
 
     private final MongoProductRepository repository;
     private final ProductMapper mapper;
-    private final ReactiveMongoTemplate reactiveMongoTemplate;
 
     @Override
     public Mono<Product> save(Product product) {
@@ -40,28 +34,9 @@ public class MongoProductRepositoryAdapter implements ProductRepository {
                 .map(mapper::toDomain);
     }
 
-
     @Override
     public Flux<ProductWithBranch> findTopStockProductsByFranchise(String franchiseId) {
-        return reactiveMongoTemplate.findAll(BranchEntity.class)
-                .filter(branch -> franchiseId.equals(branch.getFranchiseId()))
-                .flatMap(branch ->
-                        repository.findByBranchId(branch.getId())
-                                .collectList()
-                                .filter(products -> !products.isEmpty())
-                                .map(products -> products.stream()
-                                        .max((p1, p2) -> Integer.compare(p1.getStock(), p2.getStock()))
-                                        .orElse(null))
-                                .filter(Objects::nonNull)
-                                .map(product -> ProductWithBranch.builder()
-                                        .productId(product.getId())
-                                        .productName(product.getName())
-                                        .stock(product.getStock())
-                                        .branchId(product.getBranchId())
-                                        .branchName(branch.getName())
-                                        .franchiseId(branch.getFranchiseId())
-                                        .build())
-                );
+        return repository.findTopStockProductsByFranchiseId(franchiseId);
     }
 
     @Override

@@ -5,6 +5,7 @@ VOLUME /tmp
 
 WORKDIR /app
 COPY app-franchises.jar Franchises.jar
+COPY rds-truststore.jks rds-truststore.jks
 
 RUN ls -la Franchises.jar
 

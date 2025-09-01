@@ -1,5 +1,5 @@
 server:
-  port: 8081
+  port: 8080
 spring:
   application:
     name: "Franchises"
@@ -41,8 +41,8 @@ cors:
 
 logging:
   level:
-    co.com.pragma: DEBUG
-    org.springframework.data.mongodb: DEBUG
+    co.com.pragma: ERROR
+    org.springframework.data.mongodb: ERROR
 
 ---
 spring:

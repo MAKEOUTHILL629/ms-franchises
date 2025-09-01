@@ -61,6 +61,7 @@ La documentación de la API está disponible en formato OpenAPI 3. Puedes accede
 
 ## Estructura del Proyecto
 
+```text
 ms-franchise/
 ├── applications/
 │ └── app-service/ # Configuración Spring Boot
@@ -95,6 +96,7 @@ ms-franchise/
 │ └── error/ # Manejo global de errores
 ├── build.gradle
 └── README.md
+```
 
 
 ## Diseño de la Base de Datos
